@@ -1,0 +1,66 @@
+# ==========================================
+# Local Update and Scripting Utilities
+# ==========================================
+update.bat
+update_code.txt
+source_code.txt
+update_code*.txt
+sourcecode*.txt
+sourcecode_original.txt
+index.html
+launch_trial.py
+build_trial.bat
+reverse_update.bat
+build_trial.bat
+reverse_update.bat
+payload.enc
+launcher/_build_key.py
+_staged_payload/
+# ==========================================
+# Sensitive Configurations and API Keys
+# ==========================================
+agent_config.json
+.env
+*.secret
+
+# ==========================================
+# PyInstaller Builds and Executables
+# ==========================================
+build/
+dist/
+web/
+*.spec
+
+# ==========================================
+# Python Caches and Environments
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.simbench_backup
+
+# ==========================================
+# FreeCAD Session 
+# ==========================================
+_init_*.FCMacro
+_fc_agent_*
+*.FCStd1
+*.FCBak
+
+# ==========================================
+# Datasets 
+# ==========================================
+FreeCAD_AI_Dataset/
+*.png
+
+# ==========================================
+# Editor 
+# ==========================================
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
