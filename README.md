@@ -1,4 +1,5 @@
 # AutoHexMesher (V6)
+
 **Parametric 2D Meridional Sketcher, Automatic Quad Block Mesher, Macro Recorder, and Structured 2D/3D ANSYS Fluent & Gmsh Exporter**
 
 AutoHexMesher lets you build fully constrained parametric 2D sketches (lines, 3-point arcs, NURBS/B-splines, Bézier curves, and nested holes), decompose them into conformal structured quad blocks, configure boundary-layer cell sizing (`N`, progression ratio, first cell height `h1`, growth rate, symmetric bump), record clean Python macros, replicate periodic units with the mesh intact, and export directly to **ANSYS Fluent `.msh`** (no external mesher required) or **Gmsh `.geo`**.
@@ -6,6 +7,7 @@ AutoHexMesher lets you build fully constrained parametric 2D sketches (lines, 3-
 ---
 
 ## Table of Contents
+
 1. [Requirements & Installation](#1-requirements--installation)
 2. [Project Structure](#2-project-structure)
 3. [Quick Start](#3-quick-start)
@@ -34,11 +36,13 @@ AutoHexMesher lets you build fully constrained parametric 2D sketches (lines, 3-
 - **Optional**: `gmsh.exe` (or the Python `gmsh` package) if you want to use **Open in Gmsh** to preview `.geo` files.
 
 Run the GUI:
+
 ```bash
 python main.py
 ```
 
 Apply code updates (using `update_code.txt`):
+
 ```bat
 update.bat
 ```
@@ -76,6 +80,7 @@ V6/
 ## 3. Quick Start
 
 ### Via GUI
+
 1. Launch `python main.py`.
 2. (Optional) In the **Project** bar, click **Select Folder...** and set a project **Name**.
 3. (Optional) Click **Rec Macro** to record your actions into a clean Python script as you work.
@@ -83,6 +88,7 @@ V6/
 5. Click **Save Project** to write `<name>.json`, `<name>.msh`, and `<name>_macro.py` into your project folder.
 
 ### Via CLI / Script
+
 ```bash
 # Run a parametric Python script
 python main.py run my_geometry.py
@@ -100,6 +106,7 @@ python main.py export-msh array.json -o array.msh --mode revolve --angle 360 --l
 ## 4. GUI User Guide
 
 ### Drawing & Selection
+
 - **Draw Modes** (Top Toolbar Row 1):
   - `Select / Drag`: Select vertices, edges, or mesh edges (`Shift+Click` to multi-select). Drag vertices to reshape the sketch.
   - `Polyline`: Click points to draw connected straight segments. Click the starting green vertex to close the loop, or `Right-Click` / `Esc` to finish.
@@ -119,30 +126,34 @@ python main.py export-msh array.json -o array.msh --mode revolve --angle 360 --l
 > **Coordinate Convention:** In the 2D sketcher, the horizontal axis is labeled `Z(X)` (stored as `x`) and the vertical axis is labeled `Y(R)` (stored as `y`).
 
 ### Parametric Constraints & Dimensions
+
 Select vertices or edges and click a constraint button (Toolbar Row 2):
 
-| Button | Selection Required | Behavior |
-|---|---|---|
-| `Fix` | 1+ vertices | Locks vertex coordinates `(Z, Y)` |
-| `H` | 1 edge or 2 vertices | Forces horizontal alignment (`y1 == y2`) |
-| `V` | 1 edge or 2 vertices | Forces vertical alignment (`x1 == x2`) |
-| `Dist` | 1 edge or 2 vertices | Constrains Euclidean distance |
-| `H-Dist` | 1 edge or 2 vertices | Constrains signed horizontal delta (`x2 - x1`) |
-| `V-Dist` | 1 edge or 2 vertices | Constrains signed vertical delta (`y2 - y1`) |
-| `Angle` | 2 connected edges or 3 vertices | Constrains interior angle in degrees at shared vertex |
-| `Radius` | 1 `3-Pt Arc` edge | Constrains circular arc radius |
-| `Tangent` | 2 connected edges (or 3 vertices) | Enforces G1 collinear tangency at shared vertex |
-| `Equal` | 2 edges (`Shift+Click`) | Forces equal endpoint-to-endpoint length |
-| `Coinc` | 2 vertices, 2 edges, or 1 vertex + 1 edge | Merges coincident entities conformally |
+| Button    | Selection Required                        | Behavior                                              |
+| --------- | ----------------------------------------- | ----------------------------------------------------- |
+| `Fix`     | 1+ vertices                               | Locks vertex coordinates `(Z, Y)`                     |
+| `H`       | 1 edge or 2 vertices                      | Forces horizontal alignment (`y1 == y2`)              |
+| `V`       | 1 edge or 2 vertices                      | Forces vertical alignment (`x1 == x2`)                |
+| `Dist`    | 1 edge or 2 vertices                      | Constrains Euclidean distance                         |
+| `H-Dist`  | 1 edge or 2 vertices                      | Constrains signed horizontal delta (`x2 - x1`)        |
+| `V-Dist`  | 1 edge or 2 vertices                      | Constrains signed vertical delta (`y2 - y1`)          |
+| `Angle`   | 2 connected edges or 3 vertices           | Constrains interior angle in degrees at shared vertex |
+| `Radius`  | 1 `3-Pt Arc` edge                         | Constrains circular arc radius                        |
+| `Tangent` | 2 connected edges (or 3 vertices)         | Enforces G1 collinear tangency at shared vertex       |
+| `Equal`   | 2 edges (`Shift+Click`)                   | Forces equal endpoint-to-endpoint length              |
+| `Coinc`   | 2 vertices, 2 edges, or 1 vertex + 1 edge | Merges coincident entities conformally                |
 
 ### Curve Conversion (Elements Panel)
+
 Select a B-Spline/Bézier edge and choose a target representation before clicking **Convert**:
+
 - `Bezier (Full Deg)` — single Bézier over all control points (`deg = n - 1`)
 - `B-Spline (Deg 2)` / `B-Spline (Deg 3)` / `B-Spline (Deg 5)` — clamped uniform B-spline
 - `B-Spline (Chord)` — chord-length knot parameterization
 - `3-Deg Bezier (Split)` — splits curve via knot insertion/fitting into C0-joined cubic Bézier segments
 
 ### Helper Points, Helper Lines & Live Morphing
+
 - **Helper points (`h1, h2, ...`)** placed on a real edge are **parametrically bound** to `(edge_id, u)` (normalized arc-length position `u` in `[0, 1]`).
 - **Interior helper points** placed inside a face are bound via drift-free inverse-distance-weighted (IDW) anchors to surrounding sketch vertices.
 - When you drag vertices, edit constraint values, or scale the sketch:
@@ -151,7 +162,9 @@ Select a B-Spline/Bézier edge and choose a target representation before clickin
 - Click **Reset Mesh** in the toolbar to remove all helper points, helper lines, blocks, and mesh settings while keeping the real sketch and constraints intact.
 
 ### Project Folder & Macro Recorder
+
 Located on the 4th toolbar row:
+
 - **Project**:
   - **Select Folder...**: Pick a working directory. If a `.json` project already exists inside it, you'll be prompted to load it. All Save/Load/Export file dialogs also default to this folder.
   - **Name**: Base filename used when saving (`<name>.json`, `<name>.msh`, `<name>_macro.py`).
@@ -164,13 +177,16 @@ Located on the 4th toolbar row:
   - **Save Macro**: Saves a standalone runnable `.py` script.
 
 ### Automatic & Manual Blocking
+
 - **Block**: Extracts closed planar regions (including nested holes/islands) and decomposes them into conformal 4-sided `QuadBlock`s with zero T-junctions.
 - **Straight Blocks / Curved Blocks**: Controls whether internal block cuts are straight lines or smooth cubic B-splines optimized to reduce skewness.
 - **Ray-Cast**: Enables automatic ray-casting splits from concave/reflex corners and cross-channel projections.
 - **Manual Only**: Uses only your `Helper Line` / `Helper Pt` cuts.
 
 ### Mesh Sizing, Grading & Boundaries
+
 Switch to the **Gmsh & 3D Mesh** tab:
+
 - Opposite sides of all 4-sided blocks are automatically linked via Union-Find propagation so structured `Transfinite` cell counts (`N`) remain 100% conformal across blocks.
 - **Discretization Modes**:
   1. `N + Ratio`: Set cell count `N` and Gmsh progression ratio (or Bump coefficient).
@@ -184,6 +200,7 @@ Switch to the **Gmsh & 3D Mesh** tab:
   - **Auto-Assign** heuristically labels `inlet`, `outlet`, `hub`, `shroud`, or `wall`.
 
 ### 2D / 3D Extrude / Revolve & Units
+
 - **2D**: Exports planar quadrilateral mesh (`dim = 2`).
 - **Extrude**: Sweeps along `+Z` by `Len` with `Z-Layers` elements.
 - **Revolve**: Revolves the meridional sketch around the selected axis (`Z`, `Y`, or `X`) by `Angle` degrees with `Z-Layers` elements:
@@ -198,6 +215,7 @@ Switch to the **Gmsh & 3D Mesh** tab:
 ## 5. Python Parametric Scripting API (`MeshProject`)
 
 Import `MeshProject` from `mesher.api` (any recorded macro can also be run directly via `python my_macro.py` or `python main.py run my_macro.py`):
+
 ```python
 from mesher.api import MeshProject
 ```
@@ -205,12 +223,14 @@ from mesher.api import MeshProject
 ### API Reference
 
 #### Project & I/O
+
 - `MeshProject(sketch_unit="mm", export_unit="mm")`
 - `MeshProject.load_json(path) -> MeshProject`
 - `proj.save_json(path)`
 - `proj.reset_mesh()` — clears helper points, helper lines, blocks, and mesh settings; preserves real sketch & constraints.
 
 #### Sketching
+
 - `proj.add_point(x, y, fixed=False, helper=False) -> int`
 - `proj.add_helper_point(x, y) -> int`
 - `proj.add_helper_on_edge(edge_id, u=0.5) -> int` — binds helper point parametrically at normalized arc-length `u` on `edge_id`.
@@ -224,12 +244,13 @@ from mesher.api import MeshProject
 - `proj.merge_edges(eid1, eid2) -> int`
 
 #### Constraints & Parametric Updates
+
 - `proj.fix(pid) -> cid`
 - `proj.horizontal(p1, p2) -> cid`
 - `proj.vertical(p1, p2) -> cid`
 - `proj.distance(p1, p2, value) -> cid`
-- `proj.h_dist(p1, p2, value) -> cid` *(enforces `x2 - x1 == value`)*
-- `proj.v_dist(p1, p2, value) -> cid` *(enforces `y2 - y1 == value`)*
+- `proj.h_dist(p1, p2, value) -> cid` _(enforces `x2 - x1 == value`)_
+- `proj.v_dist(p1, p2, value) -> cid` _(enforces `y2 - y1 == value`)_
 - `proj.angle(p_prev, p_vertex, p_next, deg) -> cid`
 - `proj.radius(arc_edge_id, value) -> cid`
 - `proj.tangent(p_prev, p_vertex, p_next) -> cid`
@@ -240,6 +261,7 @@ from mesher.api import MeshProject
 - `proj.scale(factor, origin=(0.0, 0.0))`
 
 #### Blocking, Mesh Sizing & Boundaries
+
 - `proj.block(curved=None, raycast=None, manual_only=None) -> int`
 - `proj.find_mesh_edges(edge=None, *, sketch_edge=None, boundary=None, near=None, outer_only=False) -> List[int]`
 - `proj.set_edge_mesh(edge=None, *, sketch_edge=None, boundary=None, near=None, n=None, ratio=None, h1=None, growth=None, bias_type="Progression", reverse=False, symmetric=False) -> List[int]`
@@ -249,9 +271,11 @@ from mesher.api import MeshProject
 - `proj.quality_summary() -> dict`
 
 #### Parametric Replication
+
 - `proj.replicate_linear(count, dx, dy=0.0, merge_tol=None)` — replicates the sketch, constraints, helper points/lines, blocks, `N`/grading/bias settings, and outer boundaries `count` times along `(dx, dy)`, stitching shared interfaces conformally.
 
 #### Export
+
 - `proj.export_fluent_msh(path, mode=None, length=None, angle=None, layers=None, axis=None, include_caps=None, verbose=True) -> dict`
 - `proj.export_geo(path, mode=None, length=None, angle=None, layers=None, axis=None, include_caps=None) -> str`
 - `proj.open_in_gmsh(gmsh_exe="", **export_kwargs) -> str`
@@ -457,6 +481,7 @@ python main.py info model.json
 ## 7. JSON Project Format & Compatibility
 
 `.json` files saved by the GUI (**Save JSON** / **Save Project**) and `MeshProject.save_json()` / CLI are 100% interchangeable and store:
+
 - `points`, `edges`, `constraints` (including helper point `bind_edge_id`, `bind_u`, `bind_ref` bindings)
 - `blocking` (`blocks`, `splits`, `cuts`)
 - `gmsh` (`user_n`, `user_grad`, `user_bias_type`, `boundary_names`, `sketch_boundary_names`, blocking options, 2D/3D export settings, `sketch_unit`, and `export_unit`)
@@ -469,6 +494,3 @@ python main.py info model.json
 - **Unresolved / Over-constrained sketch**: Check `DOF` and `Max Res` in the Sketch Solver box. Ensure at least one vertex is `Fix`ed and remove redundant constraints.
 - **Replication interface mismatch**: Ensure `(dx, dy)` in `replicate_linear` aligns trailing vertices of copy `k` with leading vertices of copy `k+1` (or pass a slightly larger `merge_tol`).
 - **Full 360° Revolve**: Ensure the sketch does not cross the revolution axis (`y < 0` for `Axis=Z` or `X`, or `x < 0` for `Axis=Y`), and use `Z-Layers >= 3` for Fluent export (`>= 4` for Gmsh `.geo`).
-=== END FILE ===
-```#   a u t o h e x m e s h e r  
- 

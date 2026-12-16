@@ -1,8 +1,3 @@
-Here is a focused `README_CODEGEN.md` covering only **code generation, macro recording, parametric scripting (`MeshProject`), and CLI execution**.
-
----
-
-```markdown
 # AutoHexMesher (V6) — Code Generation & Scripting Guide
 
 This guide covers generating geometry, quad blocks, boundary-layer meshes, and ANSYS Fluent / Gmsh exports using **generated macros**, **Python scripts (`MeshProject`)**, and the **CLI**.
@@ -12,6 +7,7 @@ This guide covers generating geometry, quad blocks, boundary-layer meshes, and A
 ## 1. Two Ways to Generate Code
 
 ### A. From the GUI (Macro Recorder & Snapshot Generator)
+
 1. **Live Recording**:
    - Click **Rec Macro** in the Project/Macro bar.
    - Draw, constrain, add helper points/lines, click **Block**, set `N` / `h1` / boundaries, and export.
@@ -27,7 +23,9 @@ This guide covers generating geometry, quad blocks, boundary-layer meshes, and A
      - `<name>.msh` (direct ANSYS Fluent mesh)
 
 ### B. Writing Parametric Python Scripts Directly
+
 Any generated macro or custom script uses `mesher.api.MeshProject` and can be run either:
+
 ```bash
 # Directly (generated macros auto-add the V6 repo root to sys.path)
 python my_macro.py
@@ -77,70 +75,76 @@ proj.export_fluent_msh("out.msh", mode="revolve", angle=360.0, layers=36, axis="
 ## 3. `MeshProject` API Reference (`mesher/api.py`)
 
 ### Project & Units
-| Method | Description |
-|---|---|
-| `MeshProject(sketch_unit="mm", export_unit="mm")` | Create empty project (`um`, `mm`, `cm`, `m`, `in`, `ft`) |
-| `MeshProject.load_json(path)` | Load existing `.json` (including GUI-blocked models) |
-| `proj.save_json(path)` | Save GUI-compatible `.json` |
-| `proj.reset_mesh()` | Clear helpers, blocks, and mesh settings (preserve sketch & constraints) |
+
+| Method                                            | Description                                                              |
+| ------------------------------------------------- | ------------------------------------------------------------------------ |
+| `MeshProject(sketch_unit="mm", export_unit="mm")` | Create empty project (`um`, `mm`, `cm`, `m`, `in`, `ft`)                 |
+| `MeshProject.load_json(path)`                     | Load existing `.json` (including GUI-blocked models)                     |
+| `proj.save_json(path)`                            | Save GUI-compatible `.json`                                              |
+| `proj.reset_mesh()`                               | Clear helpers, blocks, and mesh settings (preserve sketch & constraints) |
 
 ### Sketching & Helpers
-| Method | Description |
-|---|---|
-| `proj.add_point(x, y, fixed=False, helper=False) -> pid` | Add vertex |
-| `proj.add_helper_point(x, y) -> pid` | Add interior helper point (IDW-bound to geometry) |
-| `proj.add_helper_on_edge(edge_id, u=0.5) -> pid` | Add helper point parametrically bound at `u in [0, 1]` on `edge_id` |
-| `proj.add_line(p1, p2, construction=False, boundary=None) -> eid` | Add line (`p1`/`p2` can be IDs or `(x, y)` tuples) |
-| `proj.add_helper_line(p1, p2) -> eid` | Add blocking helper line |
-| `proj.add_polyline(pts, closed=True, fix_first=False, boundaries=None)` | Add connected polygon -> `(pids, eids)` |
-| `proj.add_arc(p1, via_pt, p2, construction=False, boundary=None) -> eid` | Add 3-point circular arc |
-| `proj.add_bspline(p1, ctrl_pts, p2, degree=3, chord_knots=False, construction=False, boundary=None) -> eid` | Add B-spline / Bézier curve |
-| `proj.split_edge(edge_id, u=0.5) -> pid` | Split edge conformally at `u` |
-| `proj.merge_points(pid1, pid2) -> pid` | Merge two vertices |
-| `proj.merge_edges(eid1, eid2) -> eid` | Merge two coincident edges |
+
+| Method                                                                                                      | Description                                                         |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `proj.add_point(x, y, fixed=False, helper=False) -> pid`                                                    | Add vertex                                                          |
+| `proj.add_helper_point(x, y) -> pid`                                                                        | Add interior helper point (IDW-bound to geometry)                   |
+| `proj.add_helper_on_edge(edge_id, u=0.5) -> pid`                                                            | Add helper point parametrically bound at `u in [0, 1]` on `edge_id` |
+| `proj.add_line(p1, p2, construction=False, boundary=None) -> eid`                                           | Add line (`p1`/`p2` can be IDs or `(x, y)` tuples)                  |
+| `proj.add_helper_line(p1, p2) -> eid`                                                                       | Add blocking helper line                                            |
+| `proj.add_polyline(pts, closed=True, fix_first=False, boundaries=None)`                                     | Add connected polygon -> `(pids, eids)`                             |
+| `proj.add_arc(p1, via_pt, p2, construction=False, boundary=None) -> eid`                                    | Add 3-point circular arc                                            |
+| `proj.add_bspline(p1, ctrl_pts, p2, degree=3, chord_knots=False, construction=False, boundary=None) -> eid` | Add B-spline / Bézier curve                                         |
+| `proj.split_edge(edge_id, u=0.5) -> pid`                                                                    | Split edge conformally at `u`                                       |
+| `proj.merge_points(pid1, pid2) -> pid`                                                                      | Merge two vertices                                                  |
+| `proj.merge_edges(eid1, eid2) -> eid`                                                                       | Merge two coincident edges                                          |
 
 ### Parametric Constraints & Updates
-| Method | Description |
-|---|---|
-| `proj.fix(pid) -> cid` | Lock `(x, y)` |
-| `proj.horizontal(p1, p2) -> cid` | `y1 == y2` |
-| `proj.vertical(p1, p2) -> cid` | `x1 == x2` |
-| `proj.distance(p1, p2, value) -> cid` | Euclidean distance |
-| `proj.h_dist(p1, p2, value) -> cid` | Signed horizontal distance (`x2 - x1`) |
-| `proj.v_dist(p1, p2, value) -> cid` | Signed vertical distance (`y2 - y1`) |
-| `proj.angle(p_prev, p_vertex, p_next, deg) -> cid` | Angle in degrees at `p_vertex` |
-| `proj.radius(arc_edge_id, value) -> cid` | Circular arc radius |
-| `proj.tangent(p_prev, p_vertex, p_next) -> cid` | G1 tangency at `p_vertex` |
-| `proj.equal(edge1_id, edge2_id) -> cid` | Equal endpoint-to-endpoint length |
-| `proj.solve(morph_if_blocked=True)` | Solve constraints, move helper points, and morph blocks |
-| `proj.set_constraint(cid, value, morph_if_blocked=True)` | Update dimension value & morph blocks/helpers intact |
-| `proj.set_point(pid, x, y, morph_if_blocked=True)` | Move vertex & morph blocks/helpers intact |
-| `proj.scale(factor, origin=(0.0, 0.0))` | Scale geometry & constraints uniformly |
+
+| Method                                                   | Description                                             |
+| -------------------------------------------------------- | ------------------------------------------------------- |
+| `proj.fix(pid) -> cid`                                   | Lock `(x, y)`                                           |
+| `proj.horizontal(p1, p2) -> cid`                         | `y1 == y2`                                              |
+| `proj.vertical(p1, p2) -> cid`                           | `x1 == x2`                                              |
+| `proj.distance(p1, p2, value) -> cid`                    | Euclidean distance                                      |
+| `proj.h_dist(p1, p2, value) -> cid`                      | Signed horizontal distance (`x2 - x1`)                  |
+| `proj.v_dist(p1, p2, value) -> cid`                      | Signed vertical distance (`y2 - y1`)                    |
+| `proj.angle(p_prev, p_vertex, p_next, deg) -> cid`       | Angle in degrees at `p_vertex`                          |
+| `proj.radius(arc_edge_id, value) -> cid`                 | Circular arc radius                                     |
+| `proj.tangent(p_prev, p_vertex, p_next) -> cid`          | G1 tangency at `p_vertex`                               |
+| `proj.equal(edge1_id, edge2_id) -> cid`                  | Equal endpoint-to-endpoint length                       |
+| `proj.solve(morph_if_blocked=True)`                      | Solve constraints, move helper points, and morph blocks |
+| `proj.set_constraint(cid, value, morph_if_blocked=True)` | Update dimension value & morph blocks/helpers intact    |
+| `proj.set_point(pid, x, y, morph_if_blocked=True)`       | Move vertex & morph blocks/helpers intact               |
+| `proj.scale(factor, origin=(0.0, 0.0))`                  | Scale geometry & constraints uniformly                  |
 
 ### Blocking, Mesh Sizing & Boundaries
-| Method | Description |
-|---|---|
-| `proj.block(curved=None, raycast=None, manual_only=None) -> int` | Generate quad blocks; returns block count |
-| `proj.find_mesh_edges(edge=None, *, sketch_edge=None, boundary=None, near=None, outer_only=False)` | Lookup `M1..Mk` indices (`0`-based) |
-| `proj.set_edge_mesh(edge=None, *, sketch_edge=None, boundary=None, near=None, n=None, ratio=None, h1=None, growth=None, bias_type="Progression", reverse=False, symmetric=False)` | Set sizing using `(n)`, `(n, h1)`, `(h1, growth)`, or `(n, ratio)` |
-| `proj.set_boundary(name, *, sketch_edge=None, edge=None, near=None)` | Assign boundary patch name |
-| `proj.reset_auto_n()` | Clear user `N`/bias and revert to automatic sizing |
-| `proj.edge_info() -> List[dict]` | Return `tag`, `boundary`, `length`, `n`, `h1`, `h_last`, `ratio`, `bias_type` |
-| `proj.quality_summary() -> dict` | Return `blocks`, `mesh_edges`, `worst_skew`, `avg_skew` |
+
+| Method                                                                                                                                                                            | Description                                                                   |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `proj.block(curved=None, raycast=None, manual_only=None) -> int`                                                                                                                  | Generate quad blocks; returns block count                                     |
+| `proj.find_mesh_edges(edge=None, *, sketch_edge=None, boundary=None, near=None, outer_only=False)`                                                                                | Lookup `M1..Mk` indices (`0`-based)                                           |
+| `proj.set_edge_mesh(edge=None, *, sketch_edge=None, boundary=None, near=None, n=None, ratio=None, h1=None, growth=None, bias_type="Progression", reverse=False, symmetric=False)` | Set sizing using `(n)`, `(n, h1)`, `(h1, growth)`, or `(n, ratio)`            |
+| `proj.set_boundary(name, *, sketch_edge=None, edge=None, near=None)`                                                                                                              | Assign boundary patch name                                                    |
+| `proj.reset_auto_n()`                                                                                                                                                             | Clear user `N`/bias and revert to automatic sizing                            |
+| `proj.edge_info() -> List[dict]`                                                                                                                                                  | Return `tag`, `boundary`, `length`, `n`, `h1`, `h_last`, `ratio`, `bias_type` |
+| `proj.quality_summary() -> dict`                                                                                                                                                  | Return `blocks`, `mesh_edges`, `worst_skew`, `avg_skew`                       |
 
 ### Patterning & Export
-| Method | Description |
-|---|---|
-| `proj.replicate_linear(count, dx, dy=0.0, merge_tol=None)` | Replicate sketch, helpers, blocks, `N`/grading, and outer BCs `count` times |
-| `proj.export_fluent_msh(path, mode=None, length=None, angle=None, layers=None, axis=None, include_caps=None, verbose=True)` | Direct 2D Quad / 3D Hex ANSYS Fluent `.msh` (no Gmsh needed) |
-| `proj.export_geo(path, mode=None, length=None, angle=None, layers=None, axis=None, include_caps=None)` | Export Gmsh `.geo` |
-| `proj.open_in_gmsh(gmsh_exe="", **export_kwargs)` | Open generated `.geo` in Gmsh GUI |
+
+| Method                                                                                                                      | Description                                                                 |
+| --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `proj.replicate_linear(count, dx, dy=0.0, merge_tol=None)`                                                                  | Replicate sketch, helpers, blocks, `N`/grading, and outer BCs `count` times |
+| `proj.export_fluent_msh(path, mode=None, length=None, angle=None, layers=None, axis=None, include_caps=None, verbose=True)` | Direct 2D Quad / 3D Hex ANSYS Fluent `.msh` (no Gmsh needed)                |
+| `proj.export_geo(path, mode=None, length=None, angle=None, layers=None, axis=None, include_caps=None)`                      | Export Gmsh `.geo`                                                          |
+| `proj.open_in_gmsh(gmsh_exe="", **export_kwargs)`                                                                           | Open generated `.geo` in Gmsh GUI                                           |
 
 ---
 
 ## 4. Code Generation Recipes
 
 ### Recipe 1: Load GUI-Blocked `.json`, Set `h1 = 0.01` by `N` on Walls, Replicate & Export
+
 Use this when you prefer creating the clean block topology visually in the GUI (`unit.json`) and automating refinement/replication in Python:
 
 ```python
@@ -205,6 +209,7 @@ proj.export_fluent_msh("unit_array.msh", mode="revolve", angle=360.0, layers=36,
 ```
 
 ### Recipe 2: Parameter Sweep on Any Saved `.json`
+
 ```python
 from mesher.api import MeshProject
 
@@ -243,4 +248,7 @@ python main.py export-geo array.json -o array.geo --mode 2d --sketch-unit mm --e
 # Inspect sketch, blocks, N, and h1 per edge
 python main.py info array.json
 ```
+
+```
+
 ```
